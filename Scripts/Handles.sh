@@ -40,21 +40,19 @@ NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
 
 # ==========================================
-# 1. 修复框架自带的权限报错
+# 1. 修复框架权限
 # ==========================================
 chmod +x /home/runner/work/*/*/.github/scripts/collect-build-reports.sh 2>/dev/null || true
 
 # ==========================================
-# 2. 磊科 N60 Pro 硬改适配：2G 内存 + 506.5M UBI
+# 2. 硬改适配：2G 内存 + 506.5M UBI
 # ==========================================
 DTS_FILE="target/linux/mediatek/dts/mt7986a-netcore-n60-pro.dts"
 if [ -f "$DTS_FILE" ]; then
     echo "开始修改 N60 Pro 设备树..."
     sed -i 's/reg = <0 0x40000000 0 0x20000000>;/reg = <0 0x40000000 0 0x80000000>;/' "$DTS_FILE"
     sed -i '/label = "ubi"/ { n; s/reg = <[^>]*>;/reg = <0x580000 0x1FA80000>;/ }' "$DTS_FILE"
-    echo "✅ N60 Pro DTS 修改完成（2G RAM + 506.5M UBI）"
-else
-    echo "❌ 警告：未找到 DTS 文件，请检查源码路径！"
+    echo "✅ N60 Pro DTS 修改完成"
 fi
 
 # ==========================================
@@ -66,44 +64,34 @@ echo "CONFIG_KERNEL_DEBUG_INFO_REDUCED=n" >> .config
 echo "CONFIG_DWARVES=y" >> .config
 
 # ==========================================
-# 4. 物理删除不需要的插件源码 (绝对精准，绝不误伤 WOL)
+# 4. 物理删除杂项源码 (精准搜索，绝不误伤 WOL Ultra)
 # ==========================================
 echo "正在物理清除不需要的插件..."
-rm -rf feeds/luci/applications/luci-app-homeproxy 2>/dev/null || true
-rm -rf feeds/luci/applications/luci-app-samba4 2>/dev/null || true
-rm -rf feeds/luci/applications/luci-app-ksmbd 2>/dev/null || true
-rm -rf feeds/luci/applications/luci-app-gecoosac 2>/dev/null || true
-rm -rf feeds/luci/applications/luci-app-natmapt 2>/dev/null || true
-# 只删花里胡哨的 wol 扩展，保留基础版 luci-app-wol
-rm -rf feeds/luci/applications/luci-app-wolultra 2>/dev/null || true
-rm -rf feeds/luci/applications/luci-app-timewol 2>/dev/null || true
+find . -type d -name "*homeproxy*" -exec rm -rf {} + 2>/dev/null
+find . -type d -name "*samba4*" -exec rm -rf {} + 2>/dev/null
+find . -type d -name "*ksmbd*" -exec rm -rf {} + 2>/dev/null
+find . -type d -name "*gecoosac*" -exec rm -rf {} + 2>/dev/null
+find . -type d -name "*natmapt*" -exec rm -rf {} + 2>/dev/null
 
 # ==========================================
-# 5. 强制更新并安装 WOL 的 feeds (防丢失)
+# 5. 拉取第三方插件源码
 # ==========================================
-echo "强制安装 WOL feeds..."
-./scripts/feeds update luci
-./scripts/feeds install luci-app-wol etherwake
-
-# ==========================================
-# 6. 添加第三方插件源与源码
-# ==========================================
-# 添加 Nikki 的 feeds 源
+# Nikki
 echo "正在添加 Nikki feeds 源..."
 grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
 
-# 拉取 皎月连 (NatPierce) 源码 (已修正为正确的源码库)
+# 皎月连 (官方仓库)
 echo "正在拉取 NatPierce 源码..."
-rm -rf package/luci-app-natpierce package/natpierce
-git clone --depth=1 https://github.com/zhanghua000/luci-app-natpierce.git package/luci-app-natpierce
+rm -rf package/luci-app-natpierce
+git clone --depth=1 https://github.com/natpierce/luci-app-natpierce.git package/luci-app-natpierce
 
-# 拉取 Honk 源码
+# Honk
 echo "正在拉取 honk 源码..."
 rm -rf package/openwrt-honk
 git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
 
 # ==========================================
-# 7. 集成 Honk 官方 apk 软件源与公钥
+# 6. 集成 Honk 官方 apk 源与公钥
 # ==========================================
 echo "正在集成 honk 官方软件源..."
 mkdir -p package/base-files/files/etc/apk/keys
@@ -114,7 +102,7 @@ cat > package/base-files/files/etc/apk/repositories.d/daeuniverse.list << 'EOF'
 EOF
 
 # ==========================================
-# 8. 预置 Mihomo 一键安装脚本 (带代理加速)
+# 7. 预置 Mihomo 一键安装脚本
 # ==========================================
 echo "正在下载 mihomo 一键安装脚本..."
 mkdir -p package/base-files/files/root
