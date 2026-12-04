@@ -2,7 +2,6 @@
 # Copyright (C) 2026 VIKINGYFY
 
 #CI计划
-#CI计划
 on:
   #手动编译
   workflow_dispatch:
