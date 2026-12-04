@@ -66,11 +66,12 @@ echo "CONFIG_KERNEL_DEBUG_INFO_REDUCED=n" >> .config
 echo "CONFIG_DWARVES=y" >> .config
 
 # ==========================================
-# 4. 全盘物理删除不需要的插件源码
+# 4. 全盘物理删除不需要的插件源码 (保护了基础wol)
 # ==========================================
 echo "正在物理清除不需要的插件..."
 find . -type d \( -name "luci-app-homeproxy" -o -name "luci-app-samba4" -o -name "luci-app-ksmbd" \) -exec rm -rf {} + 2>/dev/null
-find . -type d \( -name "luci-app-wol" -o -name "luci-app-wolultra" -o -name "luci-app-timewol" \) -exec rm -rf {} + 2>/dev/null
+# 注意这里：只删除了 ultra 和 timewol，保留了 luci-app-wol
+find . -type d \( -name "luci-app-wolultra" -o -name "luci-app-timewol" \) -exec rm -rf {} + 2>/dev/null
 find . -type d \( -name "luci-app-gecoosac" -o -name "gecoosac" -o -name "luci-i18n-gecoosac-zh-cn" \) -exec rm -rf {} + 2>/dev/null
 find . -type d \( -name "luci-app-natmapt" -o -name "natmapt" -o -name "luci-i18n-natmapt-zh-cn" \) -exec rm -rf {} + 2>/dev/null
 
@@ -83,10 +84,12 @@ grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github
 
 # 拉取 皎月连 (NatPierce) 源码
 echo "正在拉取 NatPierce 源码..."
+rm -rf package/openwrt-app-meta
 git clone --depth=1 https://github.com/linkease/openwrt-app-meta.git package/openwrt-app-meta
 
 # 拉取 Honk 源码
 echo "正在拉取 honk 源码..."
+rm -rf package/openwrt-honk
 git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
 
 # ==========================================
