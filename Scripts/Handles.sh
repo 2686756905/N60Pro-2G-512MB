@@ -66,26 +66,36 @@ echo "CONFIG_KERNEL_DEBUG_INFO_REDUCED=n" >> .config
 echo "CONFIG_DWARVES=y" >> .config
 
 # ==========================================
-# 4. 全盘物理删除不需要的插件源码 (保护了基础wol)
+# 4. 物理删除不需要的插件源码 (绝对精准，绝不误伤 WOL)
 # ==========================================
 echo "正在物理清除不需要的插件..."
-find . -type d \( -name "luci-app-homeproxy" -o -name "luci-app-samba4" -o -name "luci-app-ksmbd" \) -exec rm -rf {} + 2>/dev/null
-# 注意这里：只删除了 ultra 和 timewol，保留了 luci-app-wol
-find . -type d \( -name "luci-app-wolultra" -o -name "luci-app-timewol" \) -exec rm -rf {} + 2>/dev/null
-find . -type d \( -name "luci-app-gecoosac" -o -name "gecoosac" -o -name "luci-i18n-gecoosac-zh-cn" \) -exec rm -rf {} + 2>/dev/null
-find . -type d \( -name "luci-app-natmapt" -o -name "natmapt" -o -name "luci-i18n-natmapt-zh-cn" \) -exec rm -rf {} + 2>/dev/null
+rm -rf feeds/luci/applications/luci-app-homeproxy 2>/dev/null || true
+rm -rf feeds/luci/applications/luci-app-samba4 2>/dev/null || true
+rm -rf feeds/luci/applications/luci-app-ksmbd 2>/dev/null || true
+rm -rf feeds/luci/applications/luci-app-gecoosac 2>/dev/null || true
+rm -rf feeds/luci/applications/luci-app-natmapt 2>/dev/null || true
+# 只删花里胡哨的 wol 扩展，保留基础版 luci-app-wol
+rm -rf feeds/luci/applications/luci-app-wolultra 2>/dev/null || true
+rm -rf feeds/luci/applications/luci-app-timewol 2>/dev/null || true
 
 # ==========================================
-# 5. 添加第三方插件源与源码
+# 5. 强制更新并安装 WOL 的 feeds (防丢失)
+# ==========================================
+echo "强制安装 WOL feeds..."
+./scripts/feeds update luci
+./scripts/feeds install luci-app-wol etherwake
+
+# ==========================================
+# 6. 添加第三方插件源与源码
 # ==========================================
 # 添加 Nikki 的 feeds 源
 echo "正在添加 Nikki feeds 源..."
 grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
 
-# 拉取 皎月连 (NatPierce) 源码
+# 拉取 皎月连 (NatPierce) 源码 (已修正为正确的源码库)
 echo "正在拉取 NatPierce 源码..."
-rm -rf package/openwrt-app-meta
-git clone --depth=1 https://github.com/linkease/openwrt-app-meta.git package/openwrt-app-meta
+rm -rf package/luci-app-natpierce package/natpierce
+git clone --depth=1 https://github.com/zhanghua000/luci-app-natpierce.git package/luci-app-natpierce
 
 # 拉取 Honk 源码
 echo "正在拉取 honk 源码..."
@@ -93,7 +103,7 @@ rm -rf package/openwrt-honk
 git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
 
 # ==========================================
-# 6. 集成 Honk 官方 apk 软件源与公钥
+# 7. 集成 Honk 官方 apk 软件源与公钥
 # ==========================================
 echo "正在集成 honk 官方软件源..."
 mkdir -p package/base-files/files/etc/apk/keys
@@ -102,3 +112,11 @@ wget -O package/base-files/files/etc/apk/keys/daeuniverse.pem https://openwrt.da
 cat > package/base-files/files/etc/apk/repositories.d/daeuniverse.list << 'EOF'
 @daeuniverse https://openwrt.daeuniverse.org/snapshot/packages/aarch64_cortex-a53/packages.adb
 EOF
+
+# ==========================================
+# 8. 预置 Mihomo 一键安装脚本 (带代理加速)
+# ==========================================
+echo "正在下载 mihomo 一键安装脚本..."
+mkdir -p package/base-files/files/root
+wget -O package/base-files/files/root/install-mihomo.sh "https://gh-proxy.org/https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh"
+chmod +x package/base-files/files/root/install-mihomo.sh
