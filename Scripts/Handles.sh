@@ -64,7 +64,7 @@ echo "CONFIG_KERNEL_DEBUG_INFO_REDUCED=n" >> .config
 echo "CONFIG_DWARVES=y" >> .config
 
 # ==========================================
-# 4. 物理删除杂项源码 (精准搜索，绝不误伤 WOL Ultra)
+# 4. 物理删除杂项源码 (精准搜索，绝不误伤)
 # ==========================================
 echo "正在物理清除不需要的插件..."
 find . -type d -name "*homeproxy*" -exec rm -rf {} + 2>/dev/null
@@ -84,6 +84,9 @@ grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github
 echo "正在拉取 NatPierce 源码..."
 rm -rf package/luci-app-natpierce
 git clone --depth=1 https://github.com/natpierce/luci-app-natpierce.git package/luci-app-natpierce
+# 【新增】修复 htdocs 目录缺失导致的 cp 报错
+mkdir -p package/luci-app-natpierce/htdocs
+echo "✅ 已创建 htdocs 目录"
 
 # Honk
 echo "正在拉取 honk 源码..."
