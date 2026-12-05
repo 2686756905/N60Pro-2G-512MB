@@ -76,24 +76,11 @@ find . -type d -name "*natmapt*" -exec rm -rf {} + 2>/dev/null
 # ==========================================
 # 5. 拉取第三方插件源码
 # ==========================================
-# Nikki
+# --- Nikki ---
 echo "正在添加 Nikki feeds 源..."
 grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
 
-# 皎月连 (官方仓库)
-echo "正在拉取 NatPierce 源码..."
-rm -rf package/luci-app-natpierce
-git clone --depth=1 https://github.com/natpierce/luci-app-natpierce.git package/luci-app-natpierce
-
-# 【终极必杀技】直接在 Makefile 中注释掉导致报错的 htdocs 复制行
-NATPIERCE_MAKEFILE="package/luci-app-natpierce/luci-app-natpierce/Makefile"
-if [ -f "$NATPIERCE_MAKEFILE" ]; then
-    # 找到包含 htdocs/* 的那一行，并在最前面加上 # 号注释掉
-    sed -i '/htdocs\/\*/s/^/# /' "$NATPIERCE_MAKEFILE"
-    echo "✅ 已成功注释 NatPierce 的 htdocs 复制逻辑，彻底解决报错"
-fi
-
-# Honk
+# --- Honk ---
 echo "正在拉取 honk 源码..."
 rm -rf package/openwrt-honk
 git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
