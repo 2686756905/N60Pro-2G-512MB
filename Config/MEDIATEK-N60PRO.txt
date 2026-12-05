@@ -30,9 +30,10 @@ CONFIG_PACKAGE_kmod-nft-tproxy=y
 CONFIG_PACKAGE_kmod-tun=y
 CONFIG_PACKAGE_kmod-dummy=y
 
-# ---- Tailscale 内网穿透 ----
+# ---- Tailscale 内网穿透 (根据截图修正的官方包名) ----
 CONFIG_PACKAGE_tailscale=y
-CONFIG_PACKAGE_luci-app-tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
 
 # ---- 超级网络唤醒 (WOL Ultra) ----
 CONFIG_PACKAGE_luci-app-wolultra=y
@@ -67,5 +68,5 @@ CONFIG_PACKAGE_kmod-tls=y
 # CONFIG_PACKAGE_luci-app-gecoosac is not set
 # CONFIG_PACKAGE_gecoosac is not set
 # CONFIG_PACKAGE_luci-app-homeproxy is not set
-# CONFIG_PACKAGE_natmapt is not set
+CONFIG_PACKAGE_natmapt is not set
 # CONFIG_PACKAGE_luci-app-natmapt is not set
