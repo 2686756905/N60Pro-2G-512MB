@@ -56,50 +56,36 @@ if [ -f "$DTS_FILE" ]; then
 fi
 
 # ==========================================
-# 3. 强制写入内核 BTF 参数 (防覆盖)
+# 3. 强制写入内核 BTF 参数 (单引号防污染)
 # ==========================================
-echo "CONFIG_KERNEL_DEBUG_INFO=y" >> .config
-echo "CONFIG_KERNEL_DEBUG_INFO_BTF=y" >> .config
-echo "CONFIG_KERNEL_DEBUG_INFO_REDUCED=n" >> .config
-echo "CONFIG_DWARVES=y" >> .config
+echo 'CONFIG_KERNEL_DEBUG_INFO=y' >> .config
+echo 'CONFIG_KERNEL_DEBUG_INFO_BTF=y' >> .config
+echo 'CONFIG_KERNEL_DEBUG_INFO_REDUCED=n' >> .config
+echo 'CONFIG_DWARVES=y' >> .config
 
 # ==========================================
-# 4. 物理删除杂项源码 (精准搜索，绝不误伤)
+# 4. 物理删除杂项及冲突源码
 # ==========================================
-echo "正在物理清除不需要的插件..."
+echo "正在物理清除不需要的插件及冲突包..."
 find . -type d -name "*homeproxy*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*samba4*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*ksmbd*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*gecoosac*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*natmapt*" -exec rm -rf {} + 2>/dev/null
+# 物理绞杀精简版 wget，防止与 wget-ssl 冲突导致 HTTPS 下载断流
+find . -type d -name "*wget-nossl*" -exec rm -rf {} + 2>/dev/null
 
 # ==========================================
 # 5. 拉取第三方插件源码
 # ==========================================
 # --- Nikki ---
 echo "正在添加 Nikki feeds 源..."
-grep -q "OpenWrt-nikki" feeds.conf.default || echo "src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main" >> feeds.conf.default
-
-# --- Honk ---
-echo "正在拉取 honk 源码..."
-rm -rf package/openwrt-honk
-git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/openwrt-honk
+grep -q "OpenWrt-nikki" feeds.conf.default || echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
 
 # ==========================================
-# 6. 集成 Honk 官方 apk 源与公钥
-# ==========================================
-echo "正在集成 honk 官方软件源..."
-mkdir -p package/base-files/files/etc/apk/keys
-mkdir -p package/base-files/files/etc/apk/repositories.d
-wget -O package/base-files/files/etc/apk/keys/daeuniverse.pem https://openwrt.daeuniverse.org/public-key.pem
-cat > package/base-files/files/etc/apk/repositories.d/daeuniverse.list << 'EOF'
-@daeuniverse https://openwrt.daeuniverse.org/snapshot/packages/aarch64_cortex-a53/packages.adb
-EOF
-
-# ==========================================
-# 7. 预置 Mihomo 一键安装脚本
+# 6. 预置 Mihomo 一键安装脚本
 # ==========================================
 echo "正在下载 mihomo 一键安装脚本..."
 mkdir -p package/base-files/files/root
-wget -O package/base-files/files/root/install-mihomo.sh "https://gh-proxy.org/https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh"
+wget -O package/base-files/files/root/install-mihomo.sh 'https://gh-proxy.org/https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh'
 chmod +x package/base-files/files/root/install-mihomo.sh
