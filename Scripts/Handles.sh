@@ -60,7 +60,7 @@ fi
 # ==========================================
 echo 'CONFIG_KERNEL_DEBUG_INFO=y' >> .config
 echo 'CONFIG_KERNEL_DEBUG_INFO_BTF=y' >> .config
-echo 'CONFIG_KERNEL_DEBUG_INFO_REDUCED=n' >> .config
+echo '# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set' >> .config
 echo 'CONFIG_DWARVES=y' >> .config
 
 # ==========================================
@@ -76,16 +76,12 @@ find . -type d -name "*natmapt*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*wget-nossl*" -exec rm -rf {} + 2>/dev/null
 
 # ==========================================
-# 5. 拉取第三方插件源码
-# ==========================================
-# --- Nikki ---
-echo "正在添加 Nikki feeds 源..."
-grep -q "OpenWrt-nikki" feeds.conf.default || echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
-
-# ==========================================
-# 6. 预置 Mihomo 一键安装脚本
+# 5. 预置 Mihomo 一键安装脚本
 # ==========================================
 echo "正在下载 mihomo 一键安装脚本..."
 mkdir -p package/base-files/files/root
-wget -O package/base-files/files/root/install-mihomo.sh 'https://gh-proxy.org/https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh'
+wget --timeout=30 --tries=3 -O package/base-files/files/root/install-mihomo.sh \
+  'https://gh-proxy.org/https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh' \
+|| wget --timeout=30 --tries=3 -O package/base-files/files/root/install-mihomo.sh \
+  'https://github.com/liuran001/mihomo-frontends/releases/latest/download/install.sh'
 chmod +x package/base-files/files/root/install-mihomo.sh
