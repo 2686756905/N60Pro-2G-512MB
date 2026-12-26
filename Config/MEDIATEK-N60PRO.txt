@@ -13,6 +13,12 @@ CONFIG_PACKAGE_wget-ssl=y
 CONFIG_PACKAGE_ca-certificates=y
 CONFIG_PACKAGE_ca-bundle=y
 
+# ---- LuCI RPC 与兼容性依赖 ----
+CONFIG_PACKAGE_rpcd-mod-ucode=y
+CONFIG_PACKAGE_rpcd-mod-luci=y
+CONFIG_PACKAGE_luci-compat=y
+CONFIG_PACKAGE_luci-lua-runtime=y
+
 # ---- Nikki 插件及依赖 (含 mihomo 核心) ----
 CONFIG_PACKAGE_nikki=y
 CONFIG_PACKAGE_luci-app-nikki=y
