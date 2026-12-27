@@ -56,7 +56,7 @@ if [ -f "$DTS_FILE" ]; then
 fi
 
 # ==========================================
-# 3. 强制写入内核 BTF 参数 (单引号防污染)
+# 3. 强制写入内核 BTF 参数（单引号防污染）
 # ==========================================
 echo 'CONFIG_KERNEL_DEBUG_INFO=y' >> .config
 echo 'CONFIG_KERNEL_DEBUG_INFO_BTF=y' >> .config
@@ -76,7 +76,7 @@ find . -type d -name "*natmapt*" -exec rm -rf {} + 2>/dev/null
 find . -type d -name "*wget-nossl*" -exec rm -rf {} + 2>/dev/null
 
 # ==========================================
-# 5. 预置 Mihomo 一键安装脚本
+# 5. 预置 Mihomo 一键安装脚本（已移除 Nikki feeds）
 # ==========================================
 echo "正在下载 mihomo 一键安装脚本..."
 mkdir -p package/base-files/files/root
