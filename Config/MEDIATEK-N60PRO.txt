@@ -13,21 +13,7 @@ CONFIG_PACKAGE_wget-ssl=y
 CONFIG_PACKAGE_ca-certificates=y
 CONFIG_PACKAGE_ca-bundle=y
 
-# ---- LuCI RPC 与 ucode 完整依赖（Mihomo 前端必需） ----
-CONFIG_PACKAGE_rpcd=y
-CONFIG_PACKAGE_rpcd-mod-file=y
-CONFIG_PACKAGE_rpcd-mod-luci=y
-CONFIG_PACKAGE_rpcd-mod-ucode=y
-CONFIG_PACKAGE_ucode=y
-CONFIG_PACKAGE_ucode-mod-fs=y
-CONFIG_PACKAGE_ucode-mod-ubus=y
-CONFIG_PACKAGE_ucode-mod-uci=y
-CONFIG_PACKAGE_ucode-mod-uloop=y
-CONFIG_PACKAGE_luci-base=y
-CONFIG_PACKAGE_luci-compat=y
-CONFIG_PACKAGE_luci-lua-runtime=y
-
-# ---- Mihomo 运行所需网络与内核模块 ----
+# ---- 网络与代理相关内核模块（由安装脚本管理 Mihomo 内核/前端） ----
 CONFIG_PACKAGE_curl=y
 CONFIG_PACKAGE_firewall4=y
 CONFIG_PACKAGE_ip-full=y
@@ -47,7 +33,7 @@ CONFIG_PACKAGE_luci-app-wolultra=y
 CONFIG_PACKAGE_etherwake=y
 
 # ==========================================
-# 3. BTF 与 eBPF 内核支持 (Mihomo 需要)
+# 3. BTF 与 eBPF 内核支持
 # ==========================================
 CONFIG_KERNEL_DEBUG_INFO=y
 CONFIG_KERNEL_DEBUG_INFO_BTF=y
